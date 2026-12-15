@@ -43,20 +43,22 @@
         "tray",
     ],
     "group/playerctl": {
-		"orientation": "orthogonal",
+		"orientation": "vertical",
 		"modules": [
 			"custom/playerlabel",
             "custom/playerartist"
 		]
 	},
     "group/clock": {
-		"orientation": "orthogonal",
+		"orientation": "vertical",
 		"modules": [
 			"custom/clocktime",
             "custom/clockdate"
 		]
 	},
    "custom/playerlabel": {
+		"align": 0.5,
+		"justify": "center",
         "format": "{}",
         "return-type": "json",
         "max-length": 45,
@@ -68,6 +70,8 @@
 		"signal": 6
     },
     "custom/playerartist": {
+		"align": 0.5,
+		"justify": "center",
         "format": "{}",
         "return-type": "json",
         "max-length": 45,

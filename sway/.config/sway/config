@@ -75,7 +75,7 @@ exec_always --no-startup-id bash ~/Scripts/wallpaper.sh --refresh
 # Read `man 5 sway-input` for more information about this section.
 
 exec bash ~/Scripts/battery_warnings.sh
-exec bash ~/Scripts/temperature_warning.sh
+# exec bash ~/Scripts/temperature_warning.sh
 exec /usr/lib/xfce-polkit/xfce-polkit
 exec bash ~/Scripts/break_reminder.sh
 
@@ -146,6 +146,9 @@ bindsym XF86AudioPlay exec playerctl play-pause
 
 # Open terminal emulator
 bindsym $mod+Return exec $term
+
+# Open browser
+bindsym $mod+b exec firefox
 
 # Close/Kill focused window
 bindsym $mod+Shift+q kill

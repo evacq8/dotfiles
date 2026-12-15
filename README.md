@@ -3,6 +3,8 @@
 The Linux dotfiles for my setup.
 This repo is set up to work with GNU Stow.
 
+!!! A lot of scripts and configs from a few years ago were vibe-coded. I'd say about 60-80% of this repo is handwritten. !!!
+
 ## Screenies
 
 | Limbo | Everforest |

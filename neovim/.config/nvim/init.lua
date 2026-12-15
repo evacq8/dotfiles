@@ -119,7 +119,7 @@ require("lazy").setup({
 --- LSP
 ---
 
-local lsp_servers = { "lua_ls", "clangd", "pyright", "luau_lsp", "rust_analyzer" }
+local lsp_servers = { "lua_ls", "clangd", "pyright", "luau_lsp", "rust_analyzer", "julials" }
 local lsp_server_overrides = {
 	["lua_ls"] = {
 		settings = {
@@ -196,34 +196,6 @@ vim.keymap.set({ "n", "v" }, "d", '"_d', { desc = "Delete without yanking" })
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 
---
--- TERMINAL
---
--- Remove line number in terminal
-vim.api.nvim_create_autocmd("TermOpen", {
-    pattern = "*",
-    command = "setlocal nonumber norelativenumber",
-})
-local term_buf = nil
-local term_win = nil
-function ToggleTerminal()
-	-- If window is open on screen, close it.
-	if term_win and vim.api.nvim_win_is_valid(term_win) then
-		vim.api.nvim_win_close(term_win, true)
-		term_win = nil
-	else -- Otherwise, open up empty space at the bottom
-		vim.cmd("belowright 10split")
-		-- Bring up old terminal buffer if it exists
-		if term_buf and vim.api.nvim_buf_is_valid(term_buf) then
-			vim.api.nvim_win_set_buf(0, term_buf)
-		else -- if not, open a new terminal instance
-			vim.cmd("term")
-			term_buf = vim.api.nvim_get_current_buf()
-		end
-		term_win = vim.api.nvim_get_current_win()
-		vim.cmd("startinsert") -- Automatically put us into terminal mode hehe
-	end
-end
 
 --
 -- COMPLETION
@@ -337,7 +309,7 @@ local mode_names = {
 	['R'] = 'Replace',
 	['ic'] = 'insert (completion)',
 }
-function MyStatusLine()
+function MyStatusLine(custom_name)
     local mode = vim.api.nvim_get_mode().mode
     local mode_hl = "StatusNormal"
     if mode == 'i' or mode == "t" or mode == 'ic' then -- Insert and insert in terminal buffers
@@ -354,14 +326,49 @@ function MyStatusLine()
 		readonly_text = "[READ ONLY!]"
 	end
 
+	local name_part = (custom_name and custom_name ~= "") and custom_name or "%f"
     -- Return the string with the highlight tag
     -- %f is filename, %m is modified, %= is align right
 	return string.format(
-        "%%#%s# %s %%#%s_Round#%%#StatusLine# %%f %%m %s %%= line %%l/%%L chara %%c ",
-        mode_hl, mode_name, mode_hl, readonly_text
+        "%%#%s# %s %%#%s_Round#%%#StatusLine# %s %%m %s %%= line %%l/%%L chara %%c ",
+        mode_hl, mode_name, mode_hl, name_part, readonly_text
     )
 end
 vim.opt.statusline = "%!v:lua.MyStatusLine()"
+
+--
+-- TERMINAL
+--
+-- Remove line number in terminal
+vim.api.nvim_create_autocmd("TermOpen", {
+	pattern = "*",
+	callback = function(ev)
+		local opts = { win = ev.win, scope = "local" }
+		vim.api.nvim_set_option_value("number", false, opts)
+		vim.api.nvim_set_option_value("relativenumber", false, opts)
+		vim.api.nvim_set_option_value("statusline", "%!v:lua.MyStatusLine('shell')", opts)
+	end,
+})
+local term_buf = nil
+local term_win = nil
+function ToggleTerminal()
+	-- If window is open on screen, close it.
+	if term_win and vim.api.nvim_win_is_valid(term_win) then
+		vim.api.nvim_win_close(term_win, true)
+		term_win = nil
+	else -- Otherwise, open up empty space at the bottom
+		vim.cmd("belowright 10split")
+		-- Bring up old terminal buffer if it exists
+		if term_buf and vim.api.nvim_buf_is_valid(term_buf) then
+			vim.api.nvim_win_set_buf(0, term_buf)
+		else -- if not, open a new terminal instance
+			vim.cmd("term")
+			term_buf = vim.api.nvim_get_current_buf()
+		end
+		term_win = vim.api.nvim_get_current_win()
+		vim.cmd("startinsert") -- Automatically put us into terminal mode hehe
+	end
+end
 
 --
 -- KEYBINDS
